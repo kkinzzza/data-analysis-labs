@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lollypops | Dashboard</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+:root{--bg:#0b0f1a;--bg2:#111726;--card:#141b2d;--line:#232c42;--txt:#e8ecf6;--mut:#93a0bd;--acc:#5b8ff9;--acc2:#61ddaa;--grid:#222b40;--warn:#f6bd16;--bad:#f08bb4}
+[data-theme=light]{--bg:#f5f7fb;--bg2:#ffffff;--card:#ffffff;--line:#e3e8f2;--txt:#16203a;--mut:#5d6b8a;--grid:#e8edf6}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 15% -10%,rgba(91,143,249,.18),transparent),var(--bg);color:var(--txt);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 22px;background:var(--bg2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-size:19px;color:#0b0f1a;font-weight:800}
+h1{font-size:17px;margin:0;letter-spacing:-.2px}.brand p{margin:2px 0 0;color:var(--mut);font-size:12px}
+button,select,input{font:inherit;color:var(--txt)}
+button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--acc);color:var(--acc)}
+select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:16px 22px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi .l{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+.kpi .v{font-size:23px;font-weight:700;margin-top:4px;letter-spacing:-.5px}
+.kpi .s{color:var(--mut);font-size:11px}
+.tabs{display:flex;gap:8px;padding:16px 22px 0;flex-wrap:wrap}
+.tabs button{border-radius:999px;padding:8px 16px;color:var(--mut)}
+.tabs button.active{background:linear-gradient(135deg,var(--acc),#7262fd);color:#fff;border-color:transparent}
+main{padding:16px 22px 40px}
+.tab{display:none}.tab.active{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1050px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.card-h h3{margin:0;font-size:14px;font-weight:650}.hint{color:var(--mut);font-size:12px}
+.plot{width:100%;height:340px}.plot.tall{height:520px}.plot.short{height:280px}
+.ctrl{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:7px 14px;color:var(--mut)}
+.seg button.active{background:var(--acc);color:#fff}
+input[type=range]{accent-color:var(--acc);width:220px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-size:12px}
+.pill.warn{border-color:var(--warn);color:var(--warn)}.pill.bad{border-color:var(--bad);color:var(--bad)}
+.pill.ok{border-color:var(--acc2);color:var(--acc2)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+th{color:var(--mut);font-weight:600;cursor:pointer;position:sticky;top:0;background:var(--card)}
+tbody tr:hover{background:rgba(91,143,249,.12)}
+.scroll{max-height:420px;overflow:auto;border-radius:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.cl{background:var(--bg2);border:1px solid var(--line);border-left-width:4px;border-radius:12px;padding:12px}
+.cl h4{margin:0 0 6px;font-size:13px}.cl .m{color:var(--mut);font-size:12px}
+.note{color:var(--mut);font-size:13px}.note b,.note strong{color:var(--txt)}
+.note ul{padding-left:18px;margin:8px 0}.note li{margin:5px 0}
+footer{color:var(--mut);font-size:12px;padding:0 22px 30px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">◎</div>
+    <div><h1>Кластерный анализ · леденцы (lollypops)</h1>
+      <p>Ward · KMeans · DBSCAN · HDBSCAN — сравнение методов, параметров и качества разбиения</p></div></div>
+  <div class="ctrl"><span class="pill" id="chip"></span>
+    <button id="csv">⭳ CSV метрик</button><button id="theme">🌗 Тема</button></div>
+</header>
+<div class="kpis" id="kpis"></div>
+<nav class="tabs" id="tabs">
+  <button data-tab="overview" class="active">Обзор данных</button>
+  <button data-tab="methods">Методы и параметры</button>
+  <button data-tab="compare">Сравнение</button>
+  <button data-tab="dendro">Дендрограмма</button>
+  <button data-tab="elbow">Выбор k</button>
+  <button data-tab="notes">Выводы</button>
+</nav>
+<main>
+<section id="overview" class="tab active">
+  <div class="grid2">
+    <div class="card"><div class="card-h"><h3>Распределение оценок по признакам</h3><span class="hint">шкала 2–5, пропусков нет</span></div><div class="plot" id="o-dist"></div></div>
+    <div class="card"><div class="card-h"><h3>Средние ± σ</h3><span class="hint">все признаки смещены к оценке 3</span></div><div class="plot" id="o-mean"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="card-h"><h3>Топ-15 комбинаций оценок</h3><span class="hint" id="o-duphint"></span></div><div class="plot" id="o-combos"></div></div>
+    <div class="card"><div class="card-h"><h3>Корреляции признаков</h3><span class="hint">блоки V1–V4, V5–V6, V7–V8, V9–V11</span></div><div class="plot" id="o-corr"></div></div>
+  </div>
+  <div class="card"><div class="card-h"><h3>Средние оценки среди поставивших 5 по группе критериев</h3><span class="hint">4 цели употребления леденцов</span></div><div class="plot" id="o-groups"></div></div>
+</section>
+
+<section id="methods" class="tab">
+  <div class="card"><div class="ctrl">
+    <div class="seg" id="m-seg">
+      <button data-m="ward" class="active">Ward</button><button data-m="kmeans">KMeans</button>
+      <button data-m="dbscan">DBSCAN</button><button data-m="hdbscan">HDBSCAN</button></div>
+    <div id="m-params" class="ctrl"></div><span class="pill" id="m-flag"></span></div></div>
+  <div class="kpis" id="m-kpis" style="padding:0 0 14px"></div>
+  <div class="grid2">
+    <div class="card"><div class="card-h"><h3>PCA-проекция (2 компоненты)</h3><span class="hint" id="m-evr"></span></div><div class="plot tall" id="m-pca"></div></div>
+    <div class="card"><div class="card-h"><h3>Профили кластеров</h3><span class="hint">средние оценки V1–V11</span></div><div class="plot tall" id="m-prof"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="card-h"><h3>Размеры кластеров</h3><span class="hint">−1 — шум</span></div><div class="plot short" id="m-size"></div></div>
+    <div class="card"><div class="card-h"><h3>Радар профилей</h3><span class="hint">форма «цели употребления»</span></div><div class="plot short" id="m-radar"></div></div>
+  </div>
+  <div class="card"><div class="card-h"><h3>Карточки кластеров</h3><span class="hint">семантика по блокам признаков</span></div><div class="cards" id="m-cards"></div></div>
+</section>
+
+<section id="compare" class="tab">
+  <div class="card"><div class="card-h"><h3>Все конфигурации методов</h3>
+    <span class="hint">клик по заголовку — сортировка · ★ — конфигурации из лабораторной</span></div>
+    <div class="ctrl" id="c-filter" style="margin-bottom:10px"></div>
+    <div class="scroll"><table id="c-table"><thead></thead><tbody></tbody></table></div>
+    <p class="note">subset — метрики только на объектах, отнесённых к кластерам (без шума); all — все 338 объектов, шум считается отдельным «кластером». При покрытии &lt; 100 % высокие subset-метрики могут быть вырожденными.</p></div>
+  <div class="grid2">
+    <div class="card"><div class="card-h"><h3>Качество vs покрытие</h3><span class="hint">silhouette (все объекты) × доля кластеризованных</span></div><div class="plot" id="c-scatter"></div></div>
+    <div class="card"><div class="card-h"><h3>Согласованность разбиений (ARI)</h3><span class="hint">между ключевыми конфигурациями</span></div><div class="plot" id="c-ari"></div></div>
+  </div>
+  <div class="card"><div class="card-h"><h3>Метрики в зависимости от k</h3>
+    <select id="c-metric"><option value="sil">Silhouette ↑</option><option value="db">Davies-Bouldin ↓</option><option value="ch">Calinski-Harabasz ↑</option><option value="inertia">Инерция ↓</option></select></div>
+    <div class="plot" id="c-curve"></div></div>
+</section>
+
+<section id="dendro" class="tab">
+  <div class="card"><div class="ctrl">
+    <select id="d-mode"><option value="full">Полное дерево (338 листьев)</option><option value="trunc">Усечённое (lastp, 20)</option></select>
+    <label class="hint">Порог Варда: <b id="d-thr">14.00</b></label>
+    <input type="range" id="d-range" min="0" max="60" step="0.01" value="14">
+    <button data-cut="4">4 кластера</button><button data-cut="5">5 кластеров</button><button data-cut="6">6 кластеров</button>
+    <span class="pill ok" id="d-count"></span></div></div>
+  <div class="card"><div class="card-h"><h3>Дендрограмма (метод Варда)</h3><span class="hint">цвет = кластер при текущем пороге отсечения</span></div><div class="plot tall" id="d-plot"></div></div>
+  <div class="card"><div class="card-h"><h3>Число кластеров при пороге отсечения</h3><span class="hint">эвристика лабораторной: порог <b id="d-auto"></b></span></div><div class="plot short" id="d-cut"></div></div>
+</section>
+
+<section id="elbow" class="tab">
+  <div class="grid2">
+    <div class="card"><div class="card-h"><h3>Метод локтя: инерция KMeans</h3><span class="hint">сплайн-интерполяция + порог производной</span></div><div class="plot" id="e-plot"></div></div>
+    <div class="card"><div class="card-h"><h3>Качество разбиения по k</h3><span class="hint">Ward vs KMeans</span></div><div class="plot" id="e-metrics"></div></div>
+  </div>
+  <div class="card"><div class="card-h"><h3>Таблица подбора k</h3><span class="hint">метрики на всех объектах (шума нет)</span></div><div class="scroll"><table id="e-table"><thead></thead><tbody></tbody></table></div></div>
+</section>
+
+<section id="notes" class="tab"><div id="n-body"></div></section>
+</main>
+<footer> <b>Kirill Dzhenzherukha</b> · M4182 · ITMO University · Built with Plotly.js </footer>
+
+<script id="payload" type="application/json">/*__PAYLOAD__*/null</script>
+<script>
+const D = JSON.parse(document.getElementById('payload').textContent);
+const PAL = ['#5b8ff9','#61ddaa','#f6bd16','#f08bb4','#7262fd','#78d3f8','#f6903d','#9661bc','#008685','#ff99c3'];
+const NOISE = '#8b93a7', METH = {ward:'Ward', kmeans:'KMeans', dbscan:'DBSCAN', hdbscan:'HDBSCAN'};
+const MC = {ward:'#5b8ff9', kmeans:'#61ddaa', dbscan:'#f6bd16', hdbscan:'#f08bb4'};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const f3 = (v,d=3) => (v===null||v===undefined) ? '—' : Number(v).toFixed(d);
+const pct = v => (100*v).toFixed(1)+' %';
+const S = {tab:'overview', method:'ward', k:{ward:D.meta.ward_k, kmeans:D.meta.elbow_k},
+           eps:0.7, ms:25, mcs:25, thr:14, dmode:'full', metric:'sil',
+           filter:new Set(['ward','kmeans','dbscan','hdbscan']), sort:{key:'sil_all', dir:-1}};
+const byId = Object.fromEntries(D.configs.map(c=>[c.id,c]));
+const cid = () => S.method==='dbscan' ? `dbscan-${Number(S.eps).toFixed(1)}-${S.ms}`
+                 : S.method==='hdbscan' ? `hdbscan-${S.mcs}` : `${S.method}-${S.k[S.method]}`;
+const cur = () => byId[cid()];
+const col = (c,i) => c.id===-1 ? NOISE : PAL[i % PAL.length];
+const cname = c => (c.id===-1?'Шум':'C'+c.id)+' · '+c.semantic;
+
+function merge(a,b){const o={...a};for(const k in b){const v=b[k];
+  o[k]=(v&&typeof v==='object'&&!Array.isArray(v))?merge(a[k]||{},v):v;}return o;}
+function base(){const cs=getComputedStyle(document.body);const g=cs.getPropertyValue('--grid').trim();
+  return {paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',
+    font:{family:'Inter,system-ui,sans-serif',color:cs.getPropertyValue('--txt').trim(),size:12},
+    margin:{l:55,r:20,t:20,b:60},xaxis:{gridcolor:g,zeroline:false},yaxis:{gridcolor:g,zeroline:false},
+    legend:{orientation:'h',y:-0.18},colorway:PAL};}
+function plot(id,traces,layout,cfg){Plotly.react(id,traces,merge(base(),layout||{}),
+  Object.assign({responsive:true,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d']},cfg||{}));}
+function kpi(l,v,s){return `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s||''}</div></div>`;}
+
+/* ---------- Обзор данных ---------- */
+function overview(){
+  const F=D.features, names=F.names;
+  plot('o-dist',[2,3,4,5].map((v,i)=>({type:'bar',name:'оценка '+v,x:names,y:F.stats.map(s=>s.counts[i]),
+    marker:{color:PAL[i]}})),{barmode:'stack',yaxis:{title:'объектов'}});
+  plot('o-mean',[{type:'bar',x:names,y:F.stats.map(s=>s.mean),marker:{color:'#5b8ff9'},
+    error_y:{type:'data',array:F.stats.map(s=>s.std),visible:true,color:'#8b93a7'},
+    hovertemplate:'%{x}: %{y:.3f}<extra></extra>'}],{yaxis:{title:'средняя оценка',range:[0,6]},showlegend:false});
+  const top=D.combos.slice(0,15).slice().reverse();
+  plot('o-combos',[{type:'bar',orientation:'h',x:top.map(c=>c.count),y:top.map(c=>c.label),
+    marker:{color:'#61ddaa'},hovertemplate:'%{y}<br>%{x} объектов<extra></extra>'}],
+    {margin:{l:215,r:20,t:20,b:40},xaxis:{title:'кол-во объектов'},yaxis:{tickfont:{size:10}},showlegend:false});
+  plot('o-corr',[{type:'heatmap',z:F.corr,x:names,y:names,zmin:-1,zmax:1,colorscale:'RdBu',
+    reversescale:true,colorbar:{thickness:10}}],{margin:{l:50,r:10,t:20,b:50}});
+  plot('o-groups',[{type:'heatmap',z:D.groups.map(g=>g.means),x:names,y:D.groups.map(g=>g.group+' (n='+g.n+')'),
+    zmin:2,zmax:5,colorscale:'Blues',texttemplate:'%{z:.2f}',textfont:{size:11},colorbar:{thickness:10}}],
+    {margin:{l:215,r:10,t:20,b:40}});
+  $('#o-duphint').textContent = `${D.meta.unique_combos} уникальных из ${D.meta.n} · ${pct(D.meta.dup_share)} дубликатов`;
+}
+
+/* ---------- Методы и параметры ---------- */
+function params(){
+  const box=$('#m-params');
+  if(S.method==='ward'||S.method==='kmeans'){
+    box.innerHTML=`<label class="hint">Число кластеров k: <b>${S.k[S.method]}</b></label>
+      <input type="range" id="p-k" min="2" max="10" step="1" value="${S.k[S.method]}">`;
+    $('#p-k').oninput=e=>{S.k[S.method]=+e.target.value;methods();};
+  } else if(S.method==='dbscan'){
+    const eps=[0.5,0.7,1.0,1.2,1.5,1.8,2.0,2.5], ms=[5,10,15,25,40];
+    box.innerHTML=`<label class="hint">ε (eps)</label><select id="p-eps">${eps.map(v=>`<option ${v==S.eps?'selected':''}>${v.toFixed(1)}</option>`).join('')}</select>
+      <label class="hint">min_samples</label><select id="p-ms">${ms.map(v=>`<option ${v==S.ms?'selected':''}>${v}</option>`).join('')}</select>`;
+    $('#p-eps').onchange=e=>{S.eps=+e.target.value;methods();};
+    $('#p-ms').onchange=e=>{S.ms=+e.target.value;methods();};
+  } else {
+    const v=[5,10,15,20,25,30,40,50];
+    box.innerHTML=`<label class="hint">min_cluster_size</label><select id="p-mcs">${v.map(x=>`<option ${x==S.mcs?'selected':''}>${x}</option>`).join('')}</select>`;
+    $('#p-mcs').onchange=e=>{S.mcs=+e.target.value;methods();};
+  }
+}
+function methods(){
+  params();
+  const c=cur(), m=c.metrics, sub=m.subset||{}, all=m.all||{};
+  $('#m-kpis').innerHTML = kpi('Кластеров',m.k,METH[c.method]+' · '+JSON.stringify(c.params))
+    + kpi('Покрытие',pct(m.coverage),'объектов в кластерах')
+    + kpi('Шум',m.noise,pct(m.noise/D.meta.n)+' выборки')
+    + kpi('Silhouette ↑',f3(sub.sil),'все объекты: '+f3(all.sil))
+    + kpi('Davies-Bouldin ↓',f3(sub.db),'все объекты: '+f3(all.db))
+    + kpi('Calinski-Harabasz ↑',f3(sub.ch,1),'инерция: '+f3(m.inertia,1));
+  const flag=$('#m-flag');
+  if(m.degenerate){flag.className='pill bad';flag.textContent='Вырожденные метрики: каждый кластер — одна повторяющаяся комбинация';}
+  else if(m.coverage<0.9){flag.className='pill warn';flag.textContent='Часть объектов помечена как шум — subset-метрики завышены';}
+  else {flag.className='pill ok';flag.textContent='Все объекты кластеризованы';}
+  $('#m-evr').textContent='объяснённая дисперсия: '+pct(D.meta.evr[0]+D.meta.evr[1]);
+
+  const seen=[], traces=[];
+  c.clusters.forEach((cl,i)=>{
+    const pts=new Map();
+    c.labels.forEach((l,j)=>{if(l!==cl.id)return;const p=D.pca.coords[j],k=p[0]+','+p[1];
+      if(!pts.has(k))pts.set(k,{x:p[0],y:p[1],n:0,combo:D.pca.combo[j]});pts.get(k).n++;});
+    const a=[...pts.values()];
+    traces.push({type:'scatter',mode:'markers',name:cname(cl),x:a.map(p=>p.x),y:a.map(p=>p.y),
+      marker:{color:col(cl,i),size:a.map(p=>6+3.2*Math.sqrt(p.n)),opacity:.85,symbol:cl.id===-1?'x':'circle',
+        line:{width:cl.id===-1?1:0,color:'#0b0f1a'}},
+      text:a.map(p=>`${p.n} объект(ов)<br>${p.combo}`),hovertemplate:'%{text}<extra>'+cname(cl)+'</extra>'});
+    const xs=[],ys=[];
+    c.labels.forEach((l,j)=>{if(l===cl.id){xs.push(D.pca.coords[j][0]);ys.push(D.pca.coords[j][1]);}});
+    seen.push([xs.reduce((s,v)=>s+v,0)/xs.length, ys.reduce((s,v)=>s+v,0)/ys.length]);
+  });
+  traces.push({type:'scatter',mode:'markers',name:'центроиды',x:seen.map(p=>p[0]),y:seen.map(p=>p[1]),
+    marker:{symbol:'star',size:15,color:'#ffffff',line:{width:1,color:'#0b0f1a'}},hoverinfo:'skip'});
+  plot('m-pca',traces,{xaxis:{title:'PC1'},yaxis:{title:'PC2'},legend:{orientation:'h',y:-0.12}});
+
+  const y=c.clusters.map(cname);
+  plot('m-prof',[{type:'heatmap',z:c.clusters.map(cl=>cl.profile),x:D.features.names,y:y,zmin:2,zmax:5,
+    colorscale:'Blues',texttemplate:'%{z:.2f}',textfont:{size:11},colorbar:{thickness:10}}],
+    {margin:{l:235,r:10,t:20,b:40}});
+  plot('m-size',[{type:'bar',x:y,y:c.clusters.map(cl=>cl.size),marker:{color:c.clusters.map(col)},
+    text:c.clusters.map(cl=>pct(cl.share)),textposition:'auto',hovertemplate:'%{x}: %{y}<extra></extra>'}],
+    {margin:{l:50,r:10,t:20,b:120},xaxis:{tickangle:-25,tickfont:{size:10}},showlegend:false,yaxis:{title:'объектов'}});
+  plot('m-radar',c.clusters.map((cl,i)=>({type:'scatterpolar',r:cl.profile.concat([cl.profile[0]]),
+    theta:D.features.names.concat([D.features.names[0]]),fill:'toself',name:cname(cl),
+    line:{color:col(cl,i)},opacity:.6})),
+    {polar:{radialaxis:{range:[2,5],gridcolor:getComputedStyle(document.body).getPropertyValue('--grid').trim()},
+      bgcolor:'rgba(0,0,0,0)'},margin:{l:60,r:60,t:30,b:50},showlegend:false});
+  $('#m-cards').innerHTML=c.clusters.map((cl,i)=>`<div class="cl" style="border-left-color:${col(cl,i)}">
+    <h4>${cname(cl)}</h4><div class="m">${cl.size} объектов · ${pct(cl.share)} · уникальных комбинаций: ${cl.unique}</div>
+    <div class="m">модальная: ${cl.top_combo} (×${cl.top_share})</div></div>`).join('');
+}
+
+/* ---------- Сравнение ---------- */
+const COLS=[['method','Метод'],['params','Параметры'],['k','k'],['coverage','Покрытие'],['noise','Шум'],
+  ['sil_subset','Sil (subset)'],['db_subset','DB (subset)'],['ch_subset','CH (subset)'],
+  ['sil_all','Sil (все)'],['db_all','DB (все)'],['inertia','Инерция']];
+function row(c){const m=c.metrics,s=m.subset||{},a=m.all||{};
+  return {method:METH[c.method],params:JSON.stringify(c.params),k:m.k,coverage:m.coverage,noise:m.noise,
+    sil_subset:s.sil,db_subset:s.db,ch_subset:s.ch,sil_all:a.sil,db_all:a.db,inertia:m.inertia,
+    id:c.id,star:D.defaults.includes(c.id),raw:c.method,deg:m.degenerate};}
+function compare(){
+  $('#c-filter').innerHTML=Object.keys(METH).map(m=>`<button data-f="${m}" style="${S.filter.has(m)?'border-color:'+MC[m]+';color:'+MC[m]:''}">${METH[m]}</button>`).join('')
+    +`<span class="hint">строк: ${D.configs.filter(c=>S.filter.has(c.method)).length}</span>`;
+  $$('#c-filter button').forEach(b=>b.onclick=()=>{const m=b.dataset.f;
+    S.filter.has(m)?S.filter.delete(m):S.filter.add(m);compare();});
+  const rows=D.configs.filter(c=>S.filter.has(c.method)).map(row), k=S.sort.key, dir=S.sort.dir;
+  rows.sort((a,b)=>{const x=a[k],y=b[k];if(x==null)return 1;if(y==null)return -1;
+    return (typeof x==='number'?x-y:String(x).localeCompare(String(y)))*dir;});
+  $('#c-table thead').innerHTML='<tr>'+COLS.map(([key,t])=>`<th data-k="${key}">${t}${k===key?(dir<0?' ▾':' ▴'):''}</th>`).join('')+'</tr>';
+  $('#c-table tbody').innerHTML=rows.map(r=>'<tr>'+COLS.map(([key])=>{
+    let v=r[key];
+    if(key==='method')v=`<span style="color:${MC[r.raw]}">${r.star?'★ ':''}${v}</span>`+(r.deg?' <span class="pill bad">вырожд.</span>':'');
+    else if(key==='coverage')v=pct(v); else if(typeof v==='number')v=f3(v,(key==='ch_subset'||key==='inertia')?1:3);
+    return '<td>'+(v==null?'—':v)+'</td>';}).join('')+'</tr>').join('');
+  $$('#c-table th').forEach(th=>th.onclick=()=>{const key=th.dataset.k;
+    S.sort={key,dir:S.sort.key===key?-S.sort.dir:-1};compare();});
+  plot('c-scatter',Object.keys(METH).map(m=>{
+    const rs=D.configs.filter(c=>c.method===m).map(row).filter(r=>r.sil_all!=null);
+    return {type:'scatter',mode:'markers',name:METH[m],x:rs.map(r=>r.coverage),y:rs.map(r=>r.sil_all),
+      marker:{color:MC[m],size:rs.map(r=>6+2.5*r.k),opacity:.8,line:{width:.5,color:'#0b0f1a'}},
+      text:rs.map(r=>METH[m]+' '+r.params+'<br>k='+r.k+', покрытие '+pct(r.coverage)+'<br>sil(subset)='+f3(r.sil_subset)),
+      hovertemplate:'%{text}<extra></extra>'};}),
+    {xaxis:{title:'покрытие (доля объектов в кластерах)',tickformat:'.0%'},yaxis:{title:'silhouette (все объекты)'}});
+  plot('c-ari',[{type:'heatmap',z:D.ari.matrix,x:D.ari.ids,y:D.ari.ids,zmin:0,zmax:1,colorscale:'Viridis',
+    texttemplate:'%{z:.2f}',textfont:{size:10},colorbar:{thickness:10}}],{margin:{l:130,r:10,t:20,b:95},xaxis:{tickangle:-25}});
+  curve();
+}
+function curve(){
+  const met=S.metric, ttl={sil:'Silhouette ↑',db:'Davies-Bouldin ↓',ch:'Calinski-Harabasz ↑',inertia:'Инерция ↓'}[met];
+  plot('c-curve',['ward','kmeans'].map(m=>({type:'scatter',mode:'lines+markers',name:METH[m],
+    x:D.curves[m].map(r=>r.k),y:D.curves[m].map(r=>r[met]),line:{color:MC[m],width:2.5},marker:{size:7}})),
+    {xaxis:{title:'число кластеров k',dtick:1},yaxis:{title:ttl},
+     shapes:[{type:'line',x0:D.meta.elbow_k,x1:D.meta.elbow_k,yref:'paper',y0:0,y1:1,
+       line:{color:'#8b93a7',width:1,dash:'dot'}}]});
+}
+
+/* ---------- Дендрограмма ---------- */
+function cut(t){
+  const L=D.dendro.linkage, n=D.meta.n, par={}, dst={};
+  L.forEach((r,i)=>{par[r[0]]=n+i;par[r[1]]=n+i;dst[n+i]=r[2];});
+  const root=x=>{let c=x;while(par[c]!==undefined&&dst[par[c]]<=t)c=par[c];return c;};
+  const map={}, labels=[]; let idx=0;
+  for(let i=0;i<n;i++){const r=root(i);if(!(r in map))map[r]=idx++;labels.push(map[r]);}
+  return {labels,map,root};
+}
+function dendro(){
+  const t=S.thr, info=cut(t), K=Object.keys(info.map).length;
+  $('#d-thr').textContent=t.toFixed(2);
+  $('#d-count').textContent='кластеров при пороге: '+K;
+  $('#d-auto').textContent=D.meta.ward_threshold+' → '+D.meta.ward_k+' кластеров';
+  const dd=D.dendro, src=S.dmode==='full'?dd:dd.trunc, groups={};
+  src.icoord.forEach((xs,i)=>{
+    const ys=src.dcoord[i]; let key='grey';
+    if(S.dmode==='full'&&ys[1]<=t){key=String(info.map[info.root(D.meta.n+i)]);}
+    groups[key]=groups[key]||{x:[],y:[]};
+    groups[key].x.push(xs[0],xs[1],xs[2],xs[3],null);
+    groups[key].y.push(ys[0],ys[1],ys[2],ys[3],null);});
+  const traces=Object.entries(groups).map(([k,g])=>({type:'scatter',mode:'lines',x:g.x,y:g.y,
+    line:{color:k==='grey'?'#8b93a7':PAL[(+k)%PAL.length],width:1.4},hoverinfo:'skip',showlegend:false}));
+  if(S.dmode==='full'){
+    const byc={};
+    dd.leaves.forEach((leaf,i)=>{const c=info.labels[leaf];byc[c]=byc[c]||{x:[],y:[],t:[]};
+      byc[c].x.push(5+10*i);byc[c].y.push(0);byc[c].t.push('объект #'+leaf+' · '+D.pca.combo[leaf]);});
+    Object.entries(byc).forEach(([c,g])=>traces.push({type:'scatter',mode:'markers',x:g.x,y:g.y,
+      marker:{color:PAL[(+c)%PAL.length],size:5},text:g.t,hovertemplate:'%{text}<extra></extra>',showlegend:false}));
+  }
+  const xmax=10*src.icoord.length;
+  plot('d-plot',traces,{margin:{l:55,r:20,t:20,b:40},
+    xaxis:{range:[0,xmax],showticklabels:false,title:S.dmode==='full'?'объекты (порядок листьев)':'укрупнённые группы'},
+    yaxis:{title:'расстояние Варда'},
+    shapes:[{type:'line',x0:0,x1:xmax,y0:t,y1:t,line:{color:'#f6bd16',width:1.5,dash:'dash'}}],
+    annotations:[{x:xmax,y:t,xanchor:'right',yanchor:'bottom',text:'порог '+t.toFixed(2)+' → '+K+' кл.',
+      showarrow:false,font:{color:'#f6bd16',size:11}}]});
+  const ds=dd.linkage.map(r=>r[2]).slice().sort((a,b)=>a-b), xs=[0], ys=[D.meta.n];
+  ds.forEach((d,i)=>{xs.push(d,d);ys.push(D.meta.n-i,D.meta.n-i-1);});
+  plot('d-cut',[{type:'scatter',mode:'lines',x:xs,y:ys,line:{color:'#5b8ff9',width:2},
+    hovertemplate:'порог %{x:.2f} → %{y} кл.<extra></extra>'}],
+    {yaxis:{title:'кластеров',range:[0,20]},xaxis:{title:'порог отсечения'},showlegend:false,
+     shapes:[{type:'line',x0:t,x1:t,yref:'paper',y0:0,y1:1,line:{color:'#f6bd16',width:1.5,dash:'dash'}}]});
+}
+
+/* ---------- Выбор k ---------- */
+function elbow(){
+  const E=D.elbow;
+  plot('e-plot',[{type:'scatter',mode:'lines+markers',x:E.k,y:E.norm,name:'инерция (норм.)',line:{color:'#5b8ff9'}},
+    {type:'scatter',mode:'lines',x:E.spline_x,y:E.spline_y,name:'сплайн',line:{color:'#f08bb4',width:2}}],
+    {xaxis:{title:'k',dtick:1},yaxis:{title:'нормированная инерция'},
+     shapes:[{type:'line',x0:D.meta.elbow_k,x1:D.meta.elbow_k,yref:'paper',y0:0,y1:1,line:{color:'#f6bd16',dash:'dash'}}],
+     annotations:[{x:D.meta.elbow_k,y:E.norm[D.meta.elbow_k-1],text:'локоть k='+D.meta.elbow_k,
+       showarrow:true,arrowhead:2,ax:45,ay:-35,font:{color:'#f6bd16'}}]});
+  plot('e-metrics',['ward','kmeans'].map(m=>({type:'scatter',mode:'lines+markers',name:METH[m],
+    x:D.curves[m].map(r=>r.k),y:D.curves[m].map(r=>r.sil),line:{color:MC[m],width:2.5}})),
+    {xaxis:{title:'k',dtick:1},yaxis:{title:'Silhouette ↑'}});
+  $('#e-table thead').innerHTML='<tr><th>k</th><th>Ward sil</th><th>Ward DB</th><th>Ward CH</th><th>Ward инерция</th><th>KMeans sil</th><th>KMeans DB</th><th>KMeans CH</th><th>KMeans инерция</th></tr>';
+  $('#e-table tbody').innerHTML=D.curves.ward.map((w,i)=>{const km=D.curves.kmeans[i];
+    return `<tr><td>${w.k}</td><td>${f3(w.sil)}</td><td>${f3(w.db)}</td><td>${f3(w.ch,1)}</td><td>${f3(w.inertia,1)}</td>
+      <td>${f3(km.sil)}</td><td>${f3(km.db)}</td><td>${f3(km.ch,1)}</td><td>${f3(km.inertia,1)}</td></tr>`;}).join('');
+}
+
+/* ---------- Выводы ---------- */
+function notes(){
+  const g=id=>byId[id], w4=g('ward-4'), w5=g('ward-'+D.meta.ward_k), km=g('kmeans-'+D.meta.elbow_k),
+        db=g('dbscan-0.7-25'), hd=g('hdbscan-25');
+  const card=(t,b)=>`<div class="card"><div class="card-h"><h3>${t}</h3></div><div class="note">${b}</div></div>`;
+  $('#n-body').innerHTML =
+   card('1. Данные',`<ul><li><b>${D.meta.n} объектов × ${D.meta.p} признаков</b>, дискретная шкала ${D.meta.scale[0]}–${D.meta.scale[1]}, пропусков и выбросов нет.</li>
+   <li>Всего <b>${D.meta.unique_combos} уникальных комбинаций</b> оценок: ${pct(D.meta.dup_share)} объектов — точные дубликаты; доля оценок «3» — ${pct(D.meta.threes_share)}.</li>
+   <li>Признаки образуют 4 цели: V1–V4 — качество жизни, V5–V6 — заменитель сладкого, V7–V8 — концентрация внимания, V9–V11 — лечебные цели.</li>
+   <li>PCA-проекция сохраняет ${pct(D.meta.evr[0]+D.meta.evr[1])} дисперсии — 2D-картинка иллюстративна, но не доказывает разделимость.</li></ul>`)
+  +card('2. Ward и KMeans — рабочая сегментация',`<ul>
+   <li>Эвристика по второй производной расстояний слияния: порог <b>${D.meta.ward_threshold}</b> → <b>${D.meta.ward_k} кластеров</b>; сплайн-метод локтя для KMeans → <b>k = ${D.meta.elbow_k}</b>.</li>
+   <li>Ward k=4: silhouette <b>${f3(w4.metrics.subset.sil)}</b>, DB ${f3(w4.metrics.subset.db)}, CH ${f3(w4.metrics.subset.ch,1)}; KMeans k=${D.meta.elbow_k}: silhouette <b>${f3(km.metrics.subset.sil)}</b>, ARI между ними ${f3(D.ari.matrix[D.ari.ids.indexOf('ward-4')][D.ari.ids.indexOf('kmeans-'+D.meta.elbow_k)])}.</li>
+   <li>k=${D.meta.ward_k} делит «лечебную» группу на две по интенсивности оценок: silhouette ${f3(w5.metrics.subset.sil)} — чуть ниже, зато профили читаются детальнее.</li>
+   <li>Каждый кластер «подсвечивает» свой блок признаков, остальные оценки ≈ 3 — это и есть 4 сегмента потребителей.</li></ul>`)
+  +card('3. Плотностные методы: сила и ловушка',`<ul>
+   <li>DBSCAN (ε=0.7, min_samples=25) находит <b>${db.metrics.k} модальных кластера</b> и отправляет в шум <b>${db.metrics.noise} объектов (${pct(1-db.metrics.coverage)})</b>.</li>
+   <li><b>Ловушка метрик:</b> на подвыборке без шума silhouette = ${f3(db.metrics.subset.sil)}, DB = ${f3(db.metrics.subset.db)} — «идеал» возникает потому, что кластеры состоят из одной повторяющейся комбинации (нулевые внутрикластерные расстояния). На всех объектах silhouette = ${f3(db.metrics.all.sil)}.</li>
+   <li>HDBSCAN (min_cluster_size=25) гибче: ${hd.metrics.k} кластера, шума ${hd.metrics.noise} (${pct(1-hd.metrics.coverage)}), silhouette на всех объектах ${f3(hd.metrics.all.sil)}.</li>
+   <li>«Шум» здесь — не ошибки измерения, а редкие, но валидные паттерны; результат HDBSCAN зависит от версии scikit-learn (собрано на ${D.meta.sklearn}).</li></ul>`)
+  +card('4. Рекомендации',`<ul>
+   <li><b>Сегментация потребителей:</b> Ward или KMeans при k = 4–5 — максимум интерпретируемости при silhouette ≈ 0.70–0.73.</li>
+   <li><b>Типовые и редкие паттерны:</b> HDBSCAN (min_cluster_size 15–30) как дополнение; DBSCAN — только для выделения модальных комбинаций.</li>
+   <li><b>Сравнивать метрики корректно:</b> при наличии шума смотреть на пару «качество + покрытие», а не на silhouette по подвыборке.</li>
+   <li>Формальный максимум silhouette есть и при k=6 (${f3(g('ward-6').metrics.subset.sil)}), но дробление плотных групп ухудшает интерпретацию — выбор k остаётся содержательным решением.</li></ul>`);
+}
+
+/* ---------- Каркас ---------- */
+const R={overview,methods,compare,dendro,elbow,notes};
+function show(tab){S.tab=tab;
+  $$('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  $$('main .tab').forEach(s=>s.classList.toggle('active',s.id===tab));
+  R[tab]();
+  setTimeout(()=>$$('.tab.active .plot').forEach(p=>Plotly.Plots.resize(p)),50);}
+$('#tabs').onclick=e=>{if(e.target.dataset.tab)show(e.target.dataset.tab);};
+$('#m-seg').onclick=e=>{if(e.target.dataset.m){S.method=e.target.dataset.m;
+  $$('#m-seg button').forEach(b=>b.classList.toggle('active',b.dataset.m===S.method));methods();}};
+$('#d-range').oninput=e=>{S.thr=+e.target.value;dendro();};
+$('#d-mode').onchange=e=>{S.dmode=e.target.value;dendro();};
+$$('[data-cut]').forEach(b=>b.onclick=()=>{const want=+b.dataset.cut,
+  ds=D.dendro.linkage.map(r=>r[2]).slice().sort((a,b)=>a-b);
+  S.thr=+((ds[D.meta.n-want-1]+ds[D.meta.n-want])/2).toFixed(2);
+  $('#d-range').value=S.thr;dendro();});
+$('#c-metric').onchange=e=>{S.metric=e.target.value;curve();};
+$('#theme').onclick=()=>{const h=document.documentElement;
+  h.dataset.theme=h.dataset.theme==='dark'?'light':'dark';R[S.tab]();};
+$('#csv').onclick=()=>{const rows=D.configs.map(row),head=COLS.map(c=>c[0]).join(',');
+  const body=rows.map(r=>COLS.map(c=>JSON.stringify(r[c[0]]??'')).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([head+'\n'+body],{type:'text/csv'}));
+  a.download='clustering_metrics.csv';a.click();};
+$('#kpis').innerHTML = kpi('Объектов',D.meta.n,'без пропусков')+kpi('Признаков',D.meta.p,'шкала '+D.meta.scale.join('–'))
+ +kpi('Уникальных комбинаций',D.meta.unique_combos,pct(D.meta.dup_share)+' дубликатов')
+ +kpi('Оптимальное k',D.meta.elbow_k+'–'+D.meta.ward_k,'локоть / Вард')
+ +kpi('Конфигураций',D.configs.length,'в сетке сравнения')
+ +kpi('PCA 2D',pct(D.meta.evr[0]+D.meta.evr[1]),'объяснённой дисперсии');
+$('#d-range').max=Math.ceil(Math.max(...D.dendro.linkage.map(r=>r[2])));
+$('#chip').textContent=`${D.meta.n} × ${D.meta.p} · lollypops`;
+$('#f-ver').textContent='scikit-learn '+D.meta.sklearn;
+show('overview');
+</script>
+</body>
+</html>
